@@ -26,3 +26,6 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.8",
 ]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]  # wide parametrize tables read better on one line
