@@ -1,0 +1,40 @@
+<section class="panel" aria-label="Your part">
+  <app-part-fields [form]="form" [catalogue]="catalogue()" [apiErrors]="fieldErrors()" />
+</section>
+
+<section class="results" aria-label="Your price">
+  <app-lead-time-options
+    [leadTimes]="catalogue().leadTimes"
+    [quote]="quote()"
+    [(selected)]="selectedLeadTime"
+  />
+
+  <p class="status" role="status">
+    @switch (status()) {
+      @case ('idle') {
+        Fill in your part's details to see prices.
+      }
+      @case ('loading') {
+        Updating prices…
+      }
+      @case ('failed') {
+        @if (!generalError()) {
+          Correct the highlighted fields to see prices.
+        }
+      }
+    }
+  </p>
+
+  @if (generalError(); as message) {
+    <div class="failure" role="alert">
+      <p>{{ message }}</p>
+      <button type="button" (click)="retry()">Try again</button>
+    </div>
+  }
+
+  @if (selectedOption(); as option) {
+    <div class="panel">
+      <app-price-breakdown [option]="option" [currency]="quote()!.currency" />
+    </div>
+  }
+</section>
