@@ -1,0 +1,95 @@
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+legend {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.card {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.card.selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.card:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.name {
+  font-weight: 600;
+}
+
+input {
+  accent-color: var(--accent);
+  margin: 0 0.25rem 0 0;
+}
+
+.total {
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit,
+.delivery {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* On a phone the cards become rows: name and delivery on the left, prices on the right. */
+@media (max-width: 40rem) {
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .card {
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    padding: 0.75rem;
+  }
+
+  .total,
+  .unit {
+    grid-column: 2;
+    text-align: right;
+  }
+
+  .name,
+  .delivery {
+    grid-column: 1;
+  }
+
+  .name,
+  .total {
+    grid-row: 1;
+  }
+
+  .unit,
+  .delivery {
+    grid-row: 2;
+  }
+}

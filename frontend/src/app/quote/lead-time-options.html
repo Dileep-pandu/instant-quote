@@ -1,0 +1,28 @@
+<fieldset>
+  <legend>Lead time</legend>
+  <div class="cards">
+    @for (card of cards(); track card.leadTime.code) {
+      <label class="card" [class.selected]="card.leadTime.code === selected()">
+        <span class="name">
+          <input
+            type="radio"
+            name="lead-time"
+            [value]="card.leadTime.code"
+            [checked]="card.leadTime.code === selected()"
+            (change)="selected.set(card.leadTime.code)"
+          />
+          {{ card.leadTime.name }}
+        </span>
+        @if (card.price; as price) {
+          <span class="total">{{ price.total | currency: quote()?.currency }}</span>
+          <span class="unit">{{ price.unitPrice | currency: quote()?.currency }} per part</span>
+          <span class="delivery">Delivery {{ price.deliveryDate | date: 'EEE, MMM d, y' }}</span>
+        } @else {
+          <span class="total">–</span>
+          <span class="unit">– per part</span>
+          <span class="delivery">Delivery in {{ card.leadTime.deliveryDays }} days</span>
+        }
+      </label>
+    }
+  </div>
+</fieldset>
