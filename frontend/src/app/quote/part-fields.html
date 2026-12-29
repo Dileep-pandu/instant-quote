@@ -1,0 +1,62 @@
+<form [formGroup]="form()" (submit)="$event.preventDefault()" novalidate>
+  @let materialError = errorFor('material');
+  <div class="field">
+    <label for="material">Material</label>
+    <select
+      id="material"
+      formControlName="material"
+      [attr.aria-invalid]="!!materialError"
+      aria-describedby="material-error"
+    >
+      <option value="" disabled>Choose a material</option>
+      @for (material of catalogue().materials; track material.code) {
+        <option [value]="material.code">{{ material.name }}</option>
+      }
+    </select>
+    <p class="error" id="material-error" aria-live="polite">{{ materialError }}</p>
+  </div>
+
+  <fieldset formGroupName="dimensionsMm">
+    <legend>Dimensions (mm)</legend>
+    <div class="dimensions">
+      @for (dimension of dimensions; track dimension.key) {
+        @let dimensionError = errorFor('dimensionsMm.' + dimension.key);
+        <div class="field">
+          <label [for]="dimension.key">{{ dimension.label }}</label>
+          <input
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            [id]="dimension.key"
+            [formControlName]="dimension.key"
+            [attr.aria-invalid]="!!dimensionError"
+            [attr.aria-describedby]="dimension.key + '-hint ' + dimension.key + '-error'"
+          />
+          <p class="hint" [id]="dimension.key + '-hint'">
+            Up to {{ catalogue().maxSizeMm[dimension.key] }}
+          </p>
+          <p class="error" [id]="dimension.key + '-error'" aria-live="polite">
+            {{ dimensionError }}
+          </p>
+        </div>
+      }
+    </div>
+  </fieldset>
+
+  @let quantityError = errorFor('quantity');
+  <div class="field">
+    <label for="quantity">Quantity</label>
+    <input
+      type="number"
+      inputmode="numeric"
+      min="1"
+      step="1"
+      id="quantity"
+      formControlName="quantity"
+      [attr.aria-invalid]="!!quantityError"
+      aria-describedby="quantity-error"
+    />
+    <p class="error" id="quantity-error" aria-live="polite">{{ quantityError }}</p>
+  </div>
+</form>
