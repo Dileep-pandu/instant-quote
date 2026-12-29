@@ -6,7 +6,8 @@
   <app-lead-time-options
     [leadTimes]="catalogue().leadTimes"
     [quote]="quote()"
-    [(selected)]="selectedLeadTime"
+    [selected]="selectedLeadTime()"
+    (selectedChange)="selectLeadTime($event)"
   />
 
   <p class="status" role="status">
@@ -30,6 +31,14 @@
       <p>{{ message }}</p>
       <button type="button" (click)="retry()">Try again</button>
     </div>
+  }
+
+  @if (quote()?.nextPriceBreak; as priceBreak) {
+    <app-price-break-nudge
+      [priceBreak]="priceBreak"
+      [currency]="quote()!.currency"
+      (accepted)="orderQuantity($event)"
+    />
   }
 
   @if (selectedOption(); as option) {

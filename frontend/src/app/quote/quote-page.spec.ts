@@ -1,3 +1,4 @@
+import { BrowserPlatformLocation, PlatformLocation } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -14,8 +15,14 @@ describe('QuotePage', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
+    window.history.replaceState(null, '', '/');
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        // TestBed fakes the address bar by default; use the real one to test the link.
+        { provide: PlatformLocation, useClass: BrowserPlatformLocation },
+      ],
     });
     http = TestBed.inject(HttpTestingController);
     open();
@@ -155,6 +162,61 @@ describe('QuotePage', () => {
       fixture.detectChanges();
       expect(text('caption')).toBe('Expedited price breakdown');
       expect(text('tfoot td')).toBe('$507.00');
+    });
+  });
+
+  it('applies a price break with one click', () => {
+    fillInWorkedExample();
+    type('quantity', 9);
+    respond(
+      makeQuote({ nextPriceBreak: { quantity: 10, discountPercent: 10, perPartCost: '11.52' } }),
+    );
+    expect(text('app-price-break-nudge')).toMatch(
+      /Order 10 and pay \$11\.52 per part\s+\(save 10%\)/,
+    );
+
+    page.querySelector<HTMLButtonElement>('app-price-break-nudge button')!.click();
+    fixture.detectChanges();
+    expect(page.querySelector<HTMLInputElement>('#quantity')!.value).toBe('10');
+    expect(page.querySelector('app-price-break-nudge')).toBeNull();
+    const request = expectRequest();
+    expect(request.request.body.quantity).toBe(10);
+    request.flush(makeQuote());
+  });
+
+  describe('link', () => {
+    it('brings back the same part, lead time and price after a refresh', () => {
+      fillInWorkedExample();
+      respond();
+      page.querySelector<HTMLInputElement>('input[value=expedited]')!.click();
+      expect(window.location.search).toBe(
+        '?material=aluminium-6061&length=50&width=40&height=20&quantity=25&leadTime=expedited',
+      );
+
+      fixture.destroy();
+      open();
+      const request = expectRequest();
+      expect(request.request.body).toEqual(PART);
+      request.flush(makeQuote());
+      fixture.detectChanges();
+      expect(page.querySelector<HTMLSelectElement>('#material')!.value).toBe(PART.material);
+      expect(text('tfoot td')).toBe('$507.00');
+    });
+
+    it('ignores values it cannot use, and explains the ones that are not allowed', () => {
+      window.history.replaceState(
+        null,
+        '',
+        '/?material=gold&length=abc&width=40&height=999&quantity=5&leadTime=never',
+      );
+      fixture.destroy();
+      open();
+
+      expect(page.querySelector<HTMLSelectElement>('#material')!.value).toBe('');
+      expect(page.querySelector<HTMLInputElement>('#length')!.value).toBe('');
+      expect(errorOf('length')).toBe('Enter the length in mm.');
+      expect(errorOf('height')).toBe('Height must be at most 150 mm.');
+      expect(page.querySelector<HTMLInputElement>('input[value=standard]')!.checked).toBe(true);
     });
   });
 
